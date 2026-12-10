@@ -1,0 +1,77 @@
+version: 2
+
+sources:
+  - name: olist_raw
+    description: "Données brutes du dataset Olist (e-commerce brésilien), chargées depuis S3"
+    database: OLIST
+    schema: RAW
+    tables:
+      - name: olist_orders
+        description: "Commandes : statut et dates de chaque étape (achat, validation, expédition, livraison)"
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+          - name: customer_id
+            data_tests: [not_null]
+          - name: order_status
+            data_tests: [not_null]
+
+      - name: olist_customers
+        description: "Clients : identifiant, code postal, ville et État"
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+          - name: customer_unique_id
+            data_tests: [not_null]   # pas unique : un même client peut avoir plusieurs customer_id
+
+      - name: olist_geolocation
+        description: "Géolocalisation : coordonnées GPS associées à chaque préfixe de code postal"
+        columns:
+          - name: geolocation_zip_code_prefix
+            data_tests: [not_null]   # pas unique : plusieurs coordonnées par code postal
+
+      - name: olist_order_items
+        description: "Articles de chaque commande : produit, vendeur, prix et frais de port"
+        columns:
+          - name: order_id
+            data_tests: [not_null]
+          - name: order_item_id
+            data_tests: [not_null]
+          - name: product_id
+            data_tests: [not_null]
+          - name: seller_id
+            data_tests: [not_null]
+
+      - name: olist_order_payments
+        description: "Paiements des commandes : moyen de paiement, nombre d'échéances et montant"
+        columns:
+          - name: order_id
+            data_tests: [not_null]
+          - name: payment_sequential
+            data_tests: [not_null]
+          - name: payment_type
+            data_tests: [not_null]
+          - name: payment_value
+            data_tests: [not_null]
+
+      - name: olist_order_reviews
+        description: "Avis clients : note, titre, commentaire et dates"
+        columns:
+          - name: review_id
+            data_tests: [not_null]   # pas unique : quelques avis sont rattachés à plusieurs commandes
+          - name: order_id
+            data_tests: [not_null]
+          - name: review_score
+            data_tests: [not_null]
+
+      - name: olist_products
+        description: "Produits : catégorie, dimensions, poids et nombre de photos"
+        columns:
+          - name: product_id
+            data_tests: [unique, not_null]
+
+      - name: olist_sellers
+        description: "Vendeurs : identifiant, code postal, ville et État"
+        columns:
+          - name: seller_id
+            data_tests: [unique, not_null]
