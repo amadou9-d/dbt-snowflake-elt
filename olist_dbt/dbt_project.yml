@@ -47,3 +47,5 @@ snapshots:
   olist_dbt:
     +schema: snapshots
     
+vars:
+  brl_to_eur_rate: 0.17   
