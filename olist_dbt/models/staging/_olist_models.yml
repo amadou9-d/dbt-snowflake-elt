@@ -1,0 +1,151 @@
+version: 2
+
+models:
+  - name: stg_olist_orders
+    description: "Commandes : statut et dates de chaque étape (achat, validation, expédition, livraison)"
+    columns:
+      - name: order_id
+        description: "Identifiant unique de la commande"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Identifiant du client ayant passé la commande"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_customers')
+                field: customer_id
+      - name: order_status
+        description: "Statut actuel de la commande"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['created', 'approved', 'invoiced', 'processing', 'shipped', 'delivered', 'canceled', 'unavailable']
+
+  - name: stg_olist_order_items
+    description: "Articles de chaque commande : produit, vendeur, prix et frais de port"
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: order_item_id
+        description: "Numéro de l'article dans la commande"
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Identifiant du produit commandé"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_products')
+                field: product_id
+      - name: seller_id
+        description: "Identifiant du vendeur ayant expédié le produit"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_sellers')
+                field: seller_id
+
+  - name: stg_olist_customers
+    description: "Clients : identifiant, code postal, ville et État"
+    columns:
+      - name: customer_id
+        description: "Identifiant du client, propre à chaque commande"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Identifiant réel du client (partagé par plusieurs customer_id s'il a commandé plusieurs fois)"
+        data_tests:
+          - not_null
+
+  - name: stg_olist_geolocation
+    description: "Géolocalisation : coordonnées GPS associées à chaque préfixe de code postal"
+    columns:
+      - name: zip_code_prefix
+        description: "Préfixe du code postal (plusieurs coordonnées possibles par préfixe)"
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Latitude"
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Longitude"
+        data_tests:
+          - not_null
+
+  - name: stg_olist_order_payments
+    description: "Paiements des commandes : moyen de paiement, nombre d'échéances et montant"
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: payment_sequential
+        description: "Numéro du paiement pour la commande"
+        data_tests:
+          - not_null
+      - name: payment_type
+        description: "Moyen de paiement utilisé"
+        data_tests:
+          - not_null
+      - name: payment_value
+        description: "Montant payé"
+        data_tests:
+          - not_null
+
+  - name: stg_olist_order_reviews
+    description: "Avis clients : note, titre, commentaire et dates"
+    columns:
+      - name: review_id
+        description: "Identifiant de l'avis (pas unique : quelques avis concernent plusieurs commandes)"
+        data_tests:
+          - not_null
+      - name: order_id
+        description: "Identifiant de la commande associée à l'avis"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist_orders')
+                field: order_id
+      - name: review_score
+        description: "Note de 1 à 5 attribuée par le client"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+  - name: stg_olist_products
+    description: "Produits : catégorie, dimensions, poids et nombre de photos"
+    columns:
+      - name: product_id
+        description: "Identifiant unique du produit"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_olist_sellers
+    description: "Vendeurs : identifiant, code postal, ville et État"
+    columns:
+      - name: seller_id
+        description: "Identifiant unique du vendeur"
+        data_tests:
+          - unique
+          - not_null

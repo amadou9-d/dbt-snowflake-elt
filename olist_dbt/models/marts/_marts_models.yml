@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "Table de faits : une ligne par commande, avec ses montants, délais et avis"
+    columns:
+      - name: order_id
+        description: "Identifiant unique de la commande (clé primaire)"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Identifiant réel du client (clé étrangère vers dim_customers)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_unique_id
+      - name: order_status
+        description: "Statut de la commande"
+        data_tests:
+          - not_null
+      - name: total_payment_value
+        description: "Montant total payé pour la commande"
+        data_tests:
+          - not_null
+
+  - name: fct_order_items
+    description: "Table de faits incrémentale : une ligne par article commandé"
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande (clé étrangère vers fct_orders)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: order_item_id
+        description: "Numéro de l'article dans la commande"
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Identifiant du produit (clé étrangère vers dim_products)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        description: "Identifiant du vendeur (clé étrangère vers dim_sellers)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: price
+        description: "Prix de l'article"
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: "Dimension clients : une ligne par client réel, avec son historique d'achat"
+    columns:
+      - name: customer_unique_id
+        description: "Identifiant réel du client (clé primaire)"
+        data_tests:
+          - unique
+          - not_null
+      - name: nb_orders
+        description: "Nombre de commandes passées par le client"
+        data_tests:
+          - not_null
+
+  - name: dim_products
+    description: "Dimension produits : caractéristiques et catégorie traduite en anglais"
+    columns:
+      - name: product_id
+        description: "Identifiant du produit (clé primaire)"
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category
+        description: "Catégorie en anglais ('unknown' si absente)"
+        data_tests:
+          - not_null
+
+  - name: dim_sellers
+    description: "Dimension vendeurs : localisation et statistiques de vente"
+    columns:
+      - name: seller_id
+        description: "Identifiant du vendeur (clé primaire)"
+        data_tests:
+          - unique
+          - not_null
