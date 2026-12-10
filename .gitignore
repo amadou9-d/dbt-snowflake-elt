@@ -6,3 +6,4 @@ dbt_packages/
 profiles.yml
 .env
 *.csv
+!olist_dbt/seeds/*.csv
