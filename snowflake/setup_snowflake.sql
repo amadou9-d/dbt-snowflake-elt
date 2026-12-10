@@ -109,3 +109,58 @@ CREATE OR REPLACE TABLE RAW.OLIST_SELLERS (
     seller_city VARCHAR,
     seller_state VARCHAR
 );
+
+-- Format de fichier CSV utilisé pour charger les données depuis S3
+CREATE OR REPLACE FILE FORMAT RAW.CSV_FORMAT
+    TYPE = 'CSV'
+    FIELD_DELIMITER = ','                  -- séparateur de colonnes
+    SKIP_HEADER = 1                        -- ignore la ligne d'en-tête
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'     -- gère les textes entre guillemets
+    NULL_IF = ('NULL', 'null')             -- ces valeurs deviennent NULL
+    EMPTY_FIELD_AS_NULL = TRUE             -- les champs vides deviennent NULL
+    ENCODING = 'UTF8';
+
+-- Stage : connexion entre Snowflake et le bucket S3
+CREATE OR REPLACE STAGE RAW.OLIST_S3_STAGE
+    URL = 's3://olist-data-set-amadou9d/'
+    FILE_FORMAT = RAW.CSV_FORMAT
+    CREDENTIALS = (
+        AWS_KEY_ID = '',
+        AWS_SECRET_KEY = ''
+    );
+
+
+-- Chargement des fichiers S3 dans les tables RAW
+
+
+COPY INTO RAW.OLIST_ORDERS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_orders_dataset.csv');
+
+COPY INTO RAW.OLIST_CUSTOMERS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_customers_dataset.csv');
+
+COPY INTO RAW.OLIST_GEOLOCATION
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_geolocation_dataset.csv');
+
+COPY INTO RAW.OLIST_ORDER_ITEMS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_order_items_dataset.csv');
+
+COPY INTO RAW.OLIST_ORDER_PAYMENTS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_order_payments_dataset.csv');
+
+COPY INTO RAW.OLIST_ORDER_REVIEWS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_order_reviews_dataset.csv');
+
+COPY INTO RAW.OLIST_PRODUCTS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_products_dataset.csv');
+
+COPY INTO RAW.OLIST_SELLERS
+FROM @RAW.OLIST_S3_STAGE
+FILES = ('olist_sellers_dataset.csv');
