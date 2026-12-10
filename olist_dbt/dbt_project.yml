@@ -23,12 +23,10 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "dbt_packages"
 
 
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
-
-# In this example config, we tell dbt to build all models in the example/
-# directory as views. These settings can be overridden in the individual model
-# files using the `{{ config(...) }}` macro.
+# Configuration des modèles par couche
+# - staging      : vues de nettoyage, une par table source
+# - intermediate : modèles éphémères (injectés en CTE, rien n'est créé dans Snowflake)
+# - marts        : tables finales destinées à l'analyse
 models:
   olist_dbt:
     staging:
@@ -40,5 +38,12 @@ models:
     marts:
       +materialized: table
       +schema: marts
-    # Config indicated by + and applies to all files under models/example/
+
+seeds:
+  olist_dbt:
+    +schema: seeds
+
+snapshots:
+  olist_dbt:
+    +schema: snapshots
     
